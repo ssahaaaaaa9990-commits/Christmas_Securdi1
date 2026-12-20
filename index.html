@@ -1,0 +1,852 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecurDI | The Christmas Escape Room</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+  --green:#153e32;
+  --deep:#0c2923;
+  --cream:#f7f2e8;
+  --red:#a84142;
+  --gold:#e8c987;
+  --muted:#a8bcb0;
+}
+
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',sans-serif;background:var(--deep);color:var(--cream);overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+
+.snow{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+.snow span{position:absolute;top:-20px;color:white;animation:snowfall linear infinite;opacity:.7}
+@keyframes snowfall{to{transform:translateY(110vh) rotate(360deg)}}
+
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 7%;position:relative;z-index:2;border-bottom:1px solid #ffffff15}
+
+/* SECURDI LOGO - FULL WHITE */
+.brand,
+.brand span{
+  font-weight:800;
+  letter-spacing:3px;
+  font-size:17px;
+  color:#ffffff;
+}
+
+.nav-right{color:var(--muted);font-size:12px;letter-spacing:2px}
+
+.hero{min-height:580px;padding:95px 20px 90px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:linear-gradient(180deg,#0c29231a,#0c2923),radial-gradient(ellipse at 50% 30%,#32614b 0%,#153e32 50%,#0c2923 100%)}
+.hero::before{content:"✦";position:absolute;font-size:280px;color:#ffffff08;top:0}
+.eyebrow{color:var(--gold);letter-spacing:4px;font-size:11px;font-weight:700}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(43px,8vw,83px);line-height:1.08;font-weight:500;max-width:850px;margin:25px 0 18px}
+.hero h1 em{color:var(--gold);font-weight:500}
+.hero p{max-width:530px;color:#c5d3c8;font-size:15px;line-height:1.8}
+.primary{border:0;background:var(--gold);color:#253b2c;padding:16px 30px;border-radius:4px;font-size:12px;font-weight:800;letter-spacing:1.5px;margin-top:25px;transition:.3s}
+.primary:hover{background:white;transform:translateY(-3px);box-shadow:0 10px 30px #0004}
+
+.section{max-width:1050px;padding:75px 24px;margin:auto}
+.section-heading{font-family:'Playfair Display',serif;font-size:38px;font-weight:500;text-align:center}
+.subheading{color:var(--muted);text-align:center;font-size:13px;line-height:1.8}
+
+.progress-wrap{max-width:650px;margin:35px auto 50px}
+.progress-info{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:12px}
+.progress-bar{height:5px;background:#ffffff18;border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:var(--gold);transition:.5s}
+
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.level{border:1px solid #ffffff20;background:#ffffff08;border-radius:8px;padding:20px 10px;text-align:center;transition:.3s}
+.level.active{border-color:var(--gold);background:#e8c98712;transform:translateY(-5px)}
+.level.completed{border-color:#75b68c;background:#75b68c12}
+.level-icon{font-size:29px;margin-bottom:12px}
+.level-name{font-size:11px;font-weight:700}
+.level-status{color:var(--muted);font-size:9px;margin-top:8px}
+
+.challenge{display:none;background:#173d32;border:1px solid #ffffff20;border-radius:12px;padding:40px;margin:40px auto;max-width:760px;animation:appear .5s ease}
+.challenge.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.challenge-tag{color:var(--gold);letter-spacing:2px;font-size:10px;font-weight:800}
+.challenge h2{font-family:'Playfair Display',serif;font-size:35px;font-weight:500;margin:14px 0}
+.description{color:#bdcec2;font-size:13px;line-height:1.8}
+
+.puzzle-box{background:#0c2923;border:1px solid #ffffff16;border-radius:8px;padding:30px;margin:28px 0;text-align:center}
+.puzzle-box h3{font-family:'Playfair Display',serif;font-size:27px;font-weight:500;line-height:1.5}
+
+.answer-input{background:#ffffff0b;border:1px solid #ffffff30;border-radius:5px;padding:15px;width:100%;max-width:380px;color:white;outline:none;font-size:14px;text-align:center}
+.answer-input:focus{border-color:var(--gold)}
+
+.feedback{min-height:30px;margin-top:18px;font-size:13px}
+.correct{color:#91d5a7}
+.wrong{color:#f19a91}
+
+.action{background:var(--gold);border:0;padding:13px 25px;border-radius:4px;font-weight:800;color:#243b2e;font-size:11px;letter-spacing:1px;margin-top:15px}
+.secondary{background:transparent;color:var(--cream);border:1px solid #ffffff40;padding:12px 20px;border-radius:4px;margin-top:15px}
+.hint-button{background:transparent;color:var(--gold);border:1px solid #e8c98770;padding:10px 17px;border-radius:4px;margin-top:12px;font-size:10px;letter-spacing:1px}
+.hint-text{color:var(--muted);font-size:12px;line-height:1.7;margin-top:10px}
+
+.object-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:25px 0}
+.object{background:#ffffff0b;border:1px solid #ffffff20;padding:20px 8px;border-radius:7px;font-size:29px;transition:.2s;color:white}
+.object.found{border-color:#8ac99b;background:#8ac99b20;opacity:.55;transform:scale(.95)}
+.object-label{display:block;font-size:10px;color:var(--muted);margin-top:8px}
+
+.word-list{display:flex;flex-direction:column;gap:13px;margin:25px 0}
+.word-row{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:13px;background:#ffffff08;border-radius:6px}
+.scrambled{font-size:16px;color:var(--gold);font-weight:800;letter-spacing:3px}
+.word-row input{width:100%;background:#ffffff0b;border:1px solid #ffffff25;padding:10px;color:white;border-radius:4px;outline:none}
+.word-row input:focus{border-color:var(--gold)}
+
+/* MATCHING GAME */
+.memory-instructions{
+  background:#0c2923;
+  border:1px solid #ffffff18;
+  border-radius:8px;
+  padding:18px 20px;
+  margin:24px 0;
+  text-align:center;
+}
+.memory-instructions p{
+  color:#bdcec2;
+  font-size:12px;
+  line-height:1.8;
+  margin:5px 0;
+}
+.memory-legend{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  flex-wrap:wrap;
+  margin:15px 0 20px;
+}
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1px;
+}
+.legend-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  display:inline-block;
+}
+.legend-dot.risk{background:#d98a79}
+.legend-dot.solution{background:#91cba2}
+
+.memory-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin:25px auto;
+  max-width:570px;
+}
+.memory-card{
+  min-height:125px;
+  border:1px solid #ffffff25;
+  border-radius:9px;
+  background:#0c2923;
+  color:white;
+  padding:12px 8px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  text-align:center;
+  transition:.25s;
+}
+.memory-card:hover:not(.matched):not(.open){
+  border-color:var(--gold);
+  transform:translateY(-3px);
+}
+.memory-card .card-back{
+  font-size:30px;
+  color:var(--gold);
+}
+.memory-card .card-content{display:none}
+.memory-card.open .card-back,
+.memory-card.matched .card-back{display:none}
+.memory-card.open .card-content,
+.memory-card.matched .card-content{display:flex}
+.memory-card.open{
+  background:#e8c98716;
+  border-color:var(--gold);
+}
+.memory-card.matched{
+  background:#75b68c18;
+  border-color:#91d5a7;
+  opacity:.85;
+  cursor:default;
+}
+.card-content{
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+}
+.card-emoji{font-size:27px}
+.card-label{
+  font-size:11px;
+  font-weight:700;
+  line-height:1.4;
+}
+.card-type{
+  font-size:8px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.memory-card.matched .card-type{color:#91d5a7}
+.memory-stats{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  max-width:570px;
+  margin:10px auto;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+}
+.memory-progress{
+  height:4px;
+  background:#ffffff18;
+  border-radius:10px;
+  max-width:570px;
+  margin:12px auto;
+  overflow:hidden;
+}
+.memory-progress-fill{
+  height:100%;
+  width:0%;
+  background:#91d5a7;
+  transition:.4s;
+}
+
+.tree-area{background:#0c2923;border-radius:8px;padding:30px 15px;text-align:center;margin:25px 0}
+.tree{font-size:115px;line-height:1.3;display:inline-block;transition:.3s}
+.ornaments{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px auto}
+.ornament{background:#ffffff0c;border:1px solid #ffffff20;padding:12px 17px;font-size:24px;border-radius:7px;color:white}
+.ornament.selected{border-color:var(--gold);background:#e8c98720}
+
+.final{display:none;text-align:center;padding:70px 25px;background:radial-gradient(ellipse at center,#315d43,#0c2923 75%);border-radius:12px;border:1px solid #e8c98740;margin:35px auto;max-width:760px}
+.final.show{display:block}
+.final h2{font-family:'Playfair Display',serif;font-size:45px;font-weight:500}
+.final p{color:#d0dbd0;line-height:2;max-width:520px;margin:20px auto}
+.debrief{max-width:520px;margin:25px auto;text-align:left;background:#ffffff0a;border:1px solid #ffffff18;padding:22px;border-radius:8px}
+.debrief p{font-size:12px;margin:10px 0;line-height:1.7}
+
+footer{border-top:1px solid #ffffff15;text-align:center;padding:35px 20px;color:var(--muted);font-size:11px;letter-spacing:1px}
+.hidden{display:none!important}
+
+@media(max-width:650px){
+  nav{padding:18px 5%}
+  .nav-right{font-size:9px}
+  .hero{min-height:500px}
+  .section{padding:50px 16px}
+  .levels{grid-template-columns:repeat(2,1fr)}
+  .level:last-child{grid-column:span 2}
+  .challenge{padding:23px 17px}
+  .challenge h2{font-size:29px}
+  .object-grid{grid-template-columns:repeat(2,1fr)}
+  .memory-grid{grid-template-columns:repeat(2,1fr);max-width:400px}
+  .memory-card{min-height:115px}
+  .word-row{grid-template-columns:1fr}
+  .section-heading{font-size:31px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="snow" id="snow"></div>
+
+<nav>
+  <div class="brand">SECUR<span>DI</span></div>
+  <div class="nav-right">CHRISTMAS 2026</div>
+</nav>
+
+<section class="hero" id="home">
+  <div class="eyebrow">A CHRISTMAS ADVENTURE AWAITS</div>
+  <h1>The Christmas<br><em>Escape Room</em></h1>
+  <p>Santa's Christmas network is in trouble! A suspicious login has locked the festive firewall, credentials have gone missing, and an unknown message is circulating through the village. Can you investigate, think like a security analyst and restore Christmas?</p>
+  <button class="primary" onclick="startGame()">ENTER THE CHRISTMAS WORLD →</button>
+  <p style="font-size:10px;letter-spacing:2px;margin-top:25px">5 CHALLENGES &nbsp; · &nbsp; 1 SECURE CHRISTMAS MISSION</p>
+</section>
+
+<main class="section" id="game" style="display:none">
+
+  <h2 class="section-heading">Your Christmas Mission</h2>
+  <p class="subheading">Every clue matters. Think carefully, connect the evidence and restore Santa's security system.<br>Unlock all five challenges to bring Christmas back online!</p>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span>YOUR SECURITY PROGRESS</span>
+      <span id="progressText">0 / 5 CHALLENGES</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="levels" id="levels">
+    <div class="level active" id="level0"><div class="level-icon">🛡️</div><div class="level-name">Firewall Gate</div><div class="level-status">CHALLENGE 01</div></div>
+    <div class="level" id="level1"><div class="level-icon">🔑</div><div class="level-name">Missing Credentials</div><div class="level-status">CHALLENGE 02</div></div>
+    <div class="level" id="level2"><div class="level-icon">🔐</div><div class="level-name">Christmas Protocol</div><div class="level-status">CHALLENGE 03</div></div>
+    <div class="level" id="level3"><div class="level-icon">🧠</div><div class="level-name">Identity Memory</div><div class="level-status">CHALLENGE 04</div></div>
+    <div class="level" id="level4"><div class="level-icon">🎄</div><div class="level-name">Secure Santa's Tree</div><div class="level-status">CHALLENGE 05</div></div>
+  </div>
+
+  <!-- LEVEL 1 -->
+  <section class="challenge active" id="challenge0">
+    <div class="challenge-tag">CHALLENGE 01 · THE FROZEN FIREWALL</div>
+    <h2>A Suspicious Christmas Eve Login</h2>
+    <p class="description">Santa's security dashboard has flagged an unusual login. The password was correct, but something doesn't add up. Analyse the evidence and decide which additional security control would best prevent unauthorised access.</p>
+
+    <div class="puzzle-box">
+      <div style="font-size:48px">🚨</div>
+      <h3 style="font-size:23px">THE LOGIN REPORT</h3>
+      <p class="description">01 · Login attempted outside normal working hours.<br>02 · The location is unfamiliar.<br>03 · The password was correct.<br>04 · The device has never been recognised before.</p>
+      <p style="color:var(--gold);font-weight:700">Which security control should Santa enforce?</p>
+    </div>
+
+    <div style="display:grid;gap:10px;max-width:480px;margin:auto">
+      <button class="secondary" onclick="checkRiddle('firewall')">A. Install another firewall</button>
+      <button class="secondary" onclick="checkRiddle('mfa')">B. Enable multi-factor authentication</button>
+      <button class="secondary" onclick="checkRiddle('backup')">C. Create another data backup</button>
+      <button class="secondary" onclick="checkRiddle('password')">D. Change the username</button>
+    </div>
+    <button class="hint-button" onclick="showHint(0)">REVEAL A HINT</button>
+    <div class="hint-text" id="hint0"></div>
+    <div class="feedback" id="riddleFeedback"></div>
+  </section>
+
+  <!-- LEVEL 2 -->
+  <section class="challenge" id="challenge1">
+    <div class="challenge-tag">CHALLENGE 02 · SANTA'S MISSING CREDENTIALS</div>
+    <h2>Investigate the Workshop</h2>
+    <p class="description">Four security essentials have disappeared. Your job is to identify them from the clues. The workshop is full of festive distractions, so don't select an object just because it looks important.</p>
+
+    <div class="puzzle-box" style="text-align:left">
+      <h3 style="font-size:23px;text-align:center">FOUR CLUES. FOUR OBJECTS.</h3>
+      <p>🔎 <b>Clue 1:</b> I prove that a user is who they claim to be.</p>
+      <p>🔎 <b>Clue 2:</b> I prevent unauthorised people from opening protected resources.</p>
+      <p>🔎 <b>Clue 3:</b> I represent a protective barrier against security threats.</p>
+      <p>🔎 <b>Clue 4:</b> I represent the unique token used to gain access to Santa's festive system.</p>
+    </div>
+
+    <p class="description">Select the four objects that best match the clues.</p>
+    <div class="object-grid" id="objectGrid"></div>
+    <button class="hint-button" onclick="showHint(1)">REVEAL A HINT</button>
+    <div class="hint-text" id="hint1"></div>
+    <div class="feedback" id="objectFeedback"></div>
+    <button class="action hidden" id="objectContinue" onclick="completeLevel(1)">RESTORE ACCESS →</button>
+  </section>
+
+  <!-- LEVEL 3 -->
+  <section class="challenge" id="challenge2">
+    <div class="challenge-tag">CHALLENGE 03 · THE CHRISTMAS PROTOCOL</div>
+    <h2>Crack the Encrypted Message</h2>
+    <p class="description">Santa intercepted a scrambled message. Decode the four cybersecurity terms. Then use the first letter of each decoded word, in order, to discover the final access code.</p>
+
+    <div class="word-list">
+      <div class="word-row"><span class="scrambled">GNIHSPH</span><input data-answer="PHISHING" placeholder="A deceptive message or attempt"></div>
+      <div class="word-row"><span class="scrambled">YEK</span><input data-answer="KEY" placeholder="Used to unlock access"></div>
+      <div class="word-row"><span class="scrambled">TURST</span><input data-answer="TRUST" placeholder="The foundation of secure relationships"></div>
+      <div class="word-row"><span class="scrambled">KCOL</span><input data-answer="LOCK" placeholder="Keeps something protected"></div>
+    </div>
+
+    <div class="puzzle-box">
+      <p class="description">FINAL STEP: Enter the four-letter access code formed by the first letter of each answer.</p>
+      <input class="answer-input" id="finalCode" maxlength="4" placeholder="Enter 4-letter code">
+    </div>
+
+    <button class="hint-button" onclick="showHint(2)">REVEAL A HINT</button>
+    <div class="hint-text" id="hint2"></div>
+    <button class="action" onclick="checkWords()">DECODE THE MESSAGE</button>
+    <div class="feedback" id="wordFeedback"></div>
+  </section>
+
+  <!-- LEVEL 4: MATCHING GAME -->
+  <section class="challenge" id="challenge3">
+    <div class="challenge-tag">CHALLENGE 04 · THE IDENTITY MEMORY GAME</div>
+    <h2>Match the Risk with the Right Protection</h2>
+
+    <p class="description">
+      Santa's security team has mixed up its security reports.
+      Each risk has a matching protection. Turn over two cards at a time
+      and find the four correct pairs.
+    </p>
+
+    <div class="memory-instructions">
+      <h3 style="font-family:'Playfair Display',serif;font-weight:500;margin:0 0 8px;color:var(--gold)">HOW TO PLAY</h3>
+      <p>1. Click any card to reveal what's hidden underneath.</p>
+      <p>2. Find the protection that corresponds to that security risk.</p>
+      <p>3. Match all four pairs to complete the challenge.</p>
+    </div>
+
+    <div class="memory-legend">
+      <div class="legend-item"><span class="legend-dot risk"></span> SECURITY RISK</div>
+      <div class="legend-item"><span class="legend-dot solution"></span> PROTECTION</div>
+    </div>
+
+    <div class="memory-stats">
+      <span>PAIRS FOUND</span>
+      <span id="memoryCount">0 / 4</span>
+    </div>
+
+    <div class="memory-progress">
+      <div class="memory-progress-fill" id="memoryProgress"></div>
+    </div>
+
+    <div class="memory-grid" id="memoryGrid"></div>
+
+    <div class="feedback" id="memoryFeedback">
+      Find the protection that best addresses each risk.
+    </div>
+
+    <button class="hint-button" onclick="showHint(3)">REVEAL A HINT</button>
+    <div class="hint-text" id="hint3"></div>
+  </section>
+
+  <!-- LEVEL 5 -->
+  <section class="challenge" id="challenge4">
+    <div class="challenge-tag">CHALLENGE 05 · SECURE SANTA'S NETWORK</div>
+    <h2>Build the Final Security Layer</h2>
+    <p class="description">Santa's Christmas network needs four essential controls. Read the requirements carefully and select the four decorations that represent the right security measures. Some festive options are distractions!</p>
+
+    <div class="puzzle-box" style="text-align:left">
+      <h3 style="font-size:22px;text-align:center">THE SECURITY REQUIREMENTS</h3>
+      <p>01 · Protect information so unauthorised people cannot read it.</p>
+      <p>02 · Verify the identity of anyone requesting access.</p>
+      <p>03 · Restrict access to authorised users.</p>
+      <p>04 · Provide a protective layer against threats.</p>
+    </div>
+
+    <div class="tree-area">
+      <div class="tree" id="tree">🎄</div>
+      <div id="treeDecorations" style="font-size:25px;min-height:40px"></div>
+    </div>
+
+    <div class="ornaments">
+      <button class="ornament" onclick="addOrnament('🔒',this,'access')">🔒</button>
+      <button class="ornament" onclick="addOrnament('🛡️',this,'shield')">🛡️</button>
+      <button class="ornament" onclick="addOrnament('🔑',this,'identity')">🔑</button>
+      <button class="ornament" onclick="addOrnament('⭐',this,'star')">⭐</button>
+      <button class="ornament" onclick="addOrnament('🔐',this,'encryption')">🔐</button>
+      <button class="ornament" onclick="addOrnament('🎁',this,'gift')">🎁</button>
+    </div>
+
+    <p class="description" style="text-align:center">Correct security controls selected: <span id="decorCount">0</span> / 4</p>
+
+    <div style="text-align:center">
+      <button class="hint-button" onclick="showHint(4)">REVEAL A HINT</button>
+      <div class="hint-text" id="hint4"></div>
+      <br>
+      <button class="action" onclick="finishTree()">SECURE THE NETWORK</button>
+      <div class="feedback" id="treeFeedback"></div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="final" id="final">
+    <div style="font-size:65px">🎄🔐✨</div>
+    <div class="eyebrow">MISSION ACCOMPLISHED</div>
+    <h2>Christmas is Secure!</h2>
+
+    <p>Santa's network is restored. You investigated suspicious activity, recovered credentials, decoded an encrypted message and rebuilt the security system.</p>
+
+    <p style="font-family:'Playfair Display',serif;font-size:23px;color:var(--gold)">Security is built on trust. Great teams are built on connection.</p>
+
+    <div class="debrief">
+      <h3 style="font-family:'Playfair Display',serif;color:var(--gold)">YOUR SECURITY TAKEAWAYS</h3>
+      <p>🛡️ <b>Multi-factor authentication:</b> A correct password alone may not be enough to verify an identity.</p>
+      <p>🔑 <b>Credentials:</b> Authentication and access controls help protect sensitive resources.</p>
+      <p>🔐 <b>Phishing awareness:</b> Recognising suspicious messages is an important part of staying secure.</p>
+      <p>🧠 <b>Threat response:</b> Every security risk needs an appropriate protective measure.</p>
+      <p>🎄 <b>Defence in depth:</b> Strong security relies on multiple complementary controls.</p>
+    </div>
+
+    <p>This Christmas, we celebrate the people behind every achievement, every challenge overcome and every success shared. Here's to another year of building trust, strengthening security and making a difference together.</p>
+
+    <div style="font-size:40px;margin:25px">❤️</div>
+    <h3 style="letter-spacing:3px">MERRY CHRISTMAS!</h3>
+    <p style="font-size:11px;letter-spacing:3px">WITH WARM WISHES · TEAM SECURDI</p>
+    <button class="secondary" onclick="location.reload()">PLAY AGAIN ↻</button>
+  </section>
+</main>
+
+<footer>SECURDI · CHRISTMAS 2026<br><br>MADE WITH CHRISTMAS CHEER ❤️</footer>
+
+<script>
+// SNOWFALL
+const snow=document.getElementById('snow');
+
+for(let i=0;i<35;i++){
+  const flake=document.createElement('span');
+  flake.innerHTML='❄';
+  flake.style.left=Math.random()*100+'%';
+  flake.style.animationDuration=(7+Math.random()*10)+'s';
+  flake.style.animationDelay=(-Math.random()*15)+'s';
+  flake.style.fontSize=(8+Math.random()*12)+'px';
+  snow.appendChild(flake);
+}
+
+// GAME STATE
+let currentLevel=0;
+let completed=[false,false,false,false,false];
+let foundObjects=[];
+let matchedPairs=0;
+let openCards=[];
+let lockedCards=false;
+let decorations=[];
+let hintsUsed=[false,false,false,false,false];
+let wrongAttempts=[0,0,0,0,0];
+
+function startGame(){
+  document.getElementById('home').style.display='none';
+  document.getElementById('game').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProgress(){
+  const count=completed.filter(Boolean).length;
+  document.getElementById('progressText').innerText=count+' / 5 CHALLENGES';
+  document.getElementById('progressFill').style.width=(count/5*100)+'%';
+
+  completed.forEach((done,i)=>{
+    const el=document.getElementById('level'+i);
+    el.classList.toggle('completed',done);
+    el.classList.toggle('active',i===currentLevel&&!done);
+    el.querySelector('.level-status').innerText=done?'✓ COMPLETED':'CHALLENGE 0'+(i+1);
+  });
+}
+
+function showFeedback(id,message,type){
+  const el=document.getElementById(id);
+  el.innerText=message;
+  el.className='feedback '+type;
+}
+
+function showHint(level){
+  const hints=[
+    'Think about the difference between controlling network traffic and verifying the person or device trying to log in.',
+    'One clue relates to identity verification, one to restricting access, one to protection and one to an access token.',
+    'The first letters of your four decoded words form a four-letter code. Check the order carefully.',
+    'Phishing is addressed by checking suspicious messages. Weak passwords need stronger authentication. Exposed data needs encryption. Unauthorised access needs access controls.',
+    'You need encryption, identity verification, access restriction and protection. The star and gift are festive distractions.'
+  ];
+
+  hintsUsed[level]=true;
+  document.getElementById('hint'+level).innerText=hints[level];
+}
+
+function completeLevel(n){
+  if(completed[n])return;
+
+  completed[n]=true;
+  updateProgress();
+
+  if(n===4){
+    document.getElementById('final').classList.add('show');
+    document.getElementById('challenge4').classList.remove('active');
+    document.getElementById('final').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+
+  currentLevel=n+1;
+
+  document.querySelectorAll('.challenge').forEach(el=>el.classList.remove('active'));
+
+  document.getElementById('challenge'+currentLevel).classList.add('active');
+  updateProgress();
+
+  document.getElementById('challenge'+currentLevel).scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// LEVEL 1: INCIDENT ANALYSIS
+function checkRiddle(answer){
+  if(answer==='mfa'){
+    showFeedback('riddleFeedback','Correct! A second verification factor helps prevent access even if a password has been compromised. Santa’s login is protected! 🛡️','correct');
+
+    document.querySelectorAll('#challenge0 .secondary').forEach(b=>b.disabled=true);
+
+    setTimeout(()=>completeLevel(0),1800);
+  }else{
+    wrongAttempts[0]++;
+
+    const messages=[
+      'Not quite. Look closely: the password was already correct. What else can verify the person logging in?',
+      'Think beyond the network perimeter. The issue is whether the person and device should be trusted.',
+      'A backup helps recover data, but it does not verify a login. Try another control.'
+    ];
+
+    showFeedback('riddleFeedback',messages[Math.min(wrongAttempts[0]-1,2)],'wrong');
+  }
+}
+
+// LEVEL 2: CLUE-BASED OBJECT HUNT
+const objects=[
+  {emoji:'🔑',name:'Access Key',target:true},
+  {emoji:'🎅',name:'Santa',target:false},
+  {emoji:'🔒',name:'Lock',target:true},
+  {emoji:'❄️',name:'Snowflake',target:false},
+  {emoji:'🛡️',name:'Security Shield',target:true},
+  {emoji:'🎄',name:'Christmas Token',target:true},
+  {emoji:'⛄',name:'Snowman',target:false},
+  {emoji:'🎁',name:'Gift',target:false}
+];
+
+function buildObjects(){
+  const grid=document.getElementById('objectGrid');
+  const shuffled=[...objects].sort(()=>Math.random()-.5);
+
+  shuffled.forEach(obj=>{
+    const button=document.createElement('button');
+    button.className='object';
+    button.innerHTML=obj.emoji+'<span class="object-label">'+obj.name+'</span>';
+
+    button.onclick=()=>{
+      if(foundObjects.includes(obj.name)||completed[1])return;
+
+      if(obj.target){
+        foundObjects.push(obj.name);
+        button.classList.add('found');
+        button.disabled=true;
+
+        showFeedback('objectFeedback','Correct clue match: '+obj.name+' recovered. '+foundObjects.length+' of 4 found.','correct');
+
+        if(foundObjects.length===4){
+          document.getElementById('objectContinue').classList.remove('hidden');
+          showFeedback('objectFeedback','All four security objects recovered. The workshop access system is restored! 🎁','correct');
+        }
+      }else{
+        wrongAttempts[1]++;
+        showFeedback('objectFeedback','This is a festive distraction. Re-read the clues and think about the security function each object represents.','wrong');
+      }
+    };
+
+    grid.appendChild(button);
+  });
+}
+
+buildObjects();
+
+// LEVEL 3: DECODE AND DERIVE ACCESS CODE
+function checkWords(){
+  const inputs=[...document.querySelectorAll('[data-answer]')];
+  let correct=0;
+
+  inputs.forEach(input=>{
+    if(input.value.trim().toUpperCase()===input.dataset.answer){
+      correct++;
+      input.style.borderColor='#91d5a7';
+    }else{
+      input.style.borderColor='#d77c73';
+    }
+  });
+
+  const code=document.getElementById('finalCode').value.trim().toUpperCase();
+
+  if(correct===4&&code==='PKTL'){
+    showFeedback('wordFeedback','Excellent! You decoded all four terms and derived the correct access code: PKTL. Santa’s secure communication is restored! 🔐','correct');
+
+    inputs.forEach(i=>i.disabled=true);
+    document.getElementById('finalCode').disabled=true;
+
+    setTimeout(()=>completeLevel(2),1800);
+  }else{
+    wrongAttempts[2]++;
+
+    let message=correct+' out of 4 words correct. ';
+
+    if(correct===4){
+      message+='All words are correct, but check the first-letter code and its order.';
+    }else{
+      message+='Review the scrambled words and try again.';
+    }
+
+    showFeedback('wordFeedback',message,'wrong');
+  }
+}
+
+// LEVEL 4: MATCH THE RISK WITH THE RIGHT PROTECTION
+
+const memoryPairs=[
+  {
+    id:1,
+    risk:{emoji:'🎣',label:'Phishing Email',type:'SECURITY RISK'},
+    solution:{emoji:'🔍',label:'Verify Sender & Links',type:'PROTECTION'}
+  },
+  {
+    id:2,
+    risk:{emoji:'🔓',label:'Weak Password',type:'SECURITY RISK'},
+    solution:{emoji:'🔐',label:'Strong Password + MFA',type:'PROTECTION'}
+  },
+  {
+    id:3,
+    risk:{emoji:'📂',label:'Exposed Data',type:'SECURITY RISK'},
+    solution:{emoji:'🛡️',label:'Data Encryption',type:'PROTECTION'}
+  },
+  {
+    id:4,
+    risk:{emoji:'🚪',label:'Unauthorised Access',type:'SECURITY RISK'},
+    solution:{emoji:'🔑',label:'Access Controls',type:'PROTECTION'}
+  }
+];
+
+let memoryDeck=[];
+
+function buildMemoryGame(){
+  const grid=document.getElementById('memoryGrid');
+  grid.innerHTML='';
+
+  memoryDeck=memoryPairs.flatMap(pair=>[
+    {...pair.risk,pairId:pair.id},
+    {...pair.solution,pairId:pair.id}
+  ]).sort(()=>Math.random()-.5);
+
+  memoryDeck.forEach((card,index)=>{
+    const button=document.createElement('button');
+    button.className='memory-card';
+    button.dataset.index=index;
+
+    button.innerHTML=`
+      <span class="card-back">❄️</span>
+      <span class="card-content">
+        <span class="card-emoji">${card.emoji}</span>
+        <span class="card-label">${card.label}</span>
+        <span class="card-type">${card.type}</span>
+      </span>
+    `;
+
+    button.onclick=()=>flipMemoryCard(button,card);
+
+    grid.appendChild(button);
+  });
+}
+
+function flipMemoryCard(button,card){
+  if(
+    lockedCards||
+    button.classList.contains('matched')||
+    button.classList.contains('open')
+  )return;
+
+  button.classList.add('open');
+
+  openCards.push({button,card});
+
+  if(openCards.length===2){
+    lockedCards=true;
+
+    const [first,second]=openCards;
+
+    if(first.card.pairId===second.card.pairId){
+      first.button.classList.add('matched');
+      second.button.classList.add('matched');
+
+      matchedPairs++;
+
+      document.getElementById('memoryCount').innerText=matchedPairs+' / 4';
+      document.getElementById('memoryProgress').style.width=(matchedPairs/4*100)+'%';
+
+      openCards=[];
+      lockedCards=false;
+
+      showFeedback(
+        'memoryFeedback',
+        'Correct match! '+first.card.label+' pairs with '+second.card.label+'.',
+        'correct'
+      );
+
+      if(matchedPairs===4){
+        showFeedback(
+          'memoryFeedback',
+          'Excellent! All four risks have been matched with the right protections. 🎉',
+          'correct'
+        );
+
+        setTimeout(()=>completeLevel(3),1800);
+      }
+
+    }else{
+      showFeedback(
+        'memoryFeedback',
+        'Not quite! Think about which protection directly addresses the risk you uncovered.',
+        'wrong'
+      );
+
+      setTimeout(()=>{
+        first.button.classList.remove('open');
+        second.button.classList.remove('open');
+
+        openCards=[];
+        lockedCards=false;
+      },1200);
+    }
+  }
+}
+
+buildMemoryGame();
+
+// LEVEL 5: SELECT THE FOUR CORRECT CONTROLS
+const correctDecorations=['access','shield','identity','encryption'];
+
+function addOrnament(symbol,button,type){
+  if(decorations.some(d=>d.type===type)||decorations.length>=4)return;
+
+  decorations.push({
+    symbol,
+    type,
+    correct:correctDecorations.includes(type)
+  });
+
+  button.classList.add('selected');
+  button.disabled=true;
+
+  document.getElementById('treeDecorations').innerText=decorations.map(d=>d.symbol).join('  ');
+  document.getElementById('decorCount').innerText=decorations.length;
+
+  document.getElementById('tree').style.transform='scale(1.08)';
+
+  setTimeout(()=>{
+    document.getElementById('tree').style.transform='scale(1)';
+  },250);
+}
+
+function finishTree(){
+  if(decorations.length!==4){
+    showFeedback('treeFeedback','Select exactly four security controls before securing the network.','wrong');
+    return;
+  }
+
+  const correct=decorations.filter(d=>d.correct).length;
+
+  if(correct===4){
+    showFeedback('treeFeedback','Perfect! You selected all four correct security controls. Santa’s network is secure! 🎄🔐','correct');
+
+    document.querySelectorAll('.ornament').forEach(b=>b.disabled=true);
+
+    setTimeout(()=>completeLevel(4),1800);
+  }else{
+    showFeedback('treeFeedback','Not quite! One or more decorations are festive distractions. Review the four requirements and try again.','wrong');
+
+    decorations=[];
+
+    document.querySelectorAll('.ornament').forEach(b=>{
+      b.classList.remove('selected');
+      b.disabled=false;
+    });
+
+    document.getElementById('treeDecorations').innerText='';
+    document.getElementById('decorCount').innerText='0';
+  }
+}
+
+updateProgress();
+</script>
+</body>
+</html>
